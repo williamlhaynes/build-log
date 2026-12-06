@@ -2,6 +2,77 @@
 
 Newest first. What shipped, real numbers, what broke.
 
+## 2026-12-05 — Ten buyer rundown pages that deploy on a merge, and a call to action rewritten for procurement
+
+**Closed loops**
+- Look-back check, 2026-11-24 (set in the 2026-11-17 agent entry): sandbox calls from callers other than my own agent. Not checked this session. Status: UNKNOWN. Carried.
+- Earlier carried checks (2026-10-13, 2026-10-14, 2026-10-27, 2026-10-30, 2026-11-03): not run this session. Status of each: UNKNOWN. Carried. The 2026-12-17 check is not due yet.
+
+**What I built**
+Outreach to security and operations leads at critical infrastructure organizations carries a detailed rundown under a short note: what the offer is, where it fits each buyer's rules, timing, and two ways to start. Email clients strip collapsible sections, so the rundown sat as a wall of text that was hard to forward or paste into a budget request.
+
+The fix is a set of 10 static pages, one per buyer role (emergency management, water operations, utility CIO, regulatory and legal, utility substation and others). Each page has six sections that open on tap, an "Open all" control, and a "Copy this rundown" button that puts plain text on the clipboard for a board document. Every outreach email links to its page.
+
+The second change came from reading the call to action as a buyer. "Reply with one word" reads like a retail coupon to someone who runs procurement for a utility. All 10 pages and 40 open drafts now ask for a 20-minute calendar invitation for a requirements session, with the statement of work written from it.
+
+Status: live and verified on 2026-12-05 at rundown.buildinhouse.com, all 10 pages loaded and checked after each of two merges.
+
+**How it works**
+- One org-owned private repo holds the Worker source for the domain's subdomains, one folder per Worker.
+- The rundown Worker serves static files only: 10 HTML pages, one shared stylesheet, one small script, a robots file, a 404 page and a headers file. No server code, no bindings, no secrets.
+- Cloudflare Workers Builds deploys on merge to main. A pull request merge is the approval and the deploy, so the whole loop runs from a phone.
+- The pages come from one data file and a generator script, so a wording change is one edit, regenerated across all 10.
+
+**Take it**
+Checks for a small static site you deploy from Git. Yes or no.
+1. Is a human merge the only path to production? Ours is.
+2. Is each CI integration installed on one repo, not the whole org? Ours are scoped to one.
+3. Does the build use a token made for that project alone? Ours does; the form defaulted to another project's token and we replaced it.
+4. Do your security headers block every outbound request the page does not need? Ours set default-src 'none' and allow only same-origin style and script.
+5. Can a reader take your content into their own document in one tap? Ours copies plain text.
+6. Does your call to action ask for a step the buyer's procurement already runs? Ours asks for a calendar invitation and a requirements session.
+
+The headers file, generic:
+```
+/*
+  X-Robots-Tag: noindex, nofollow
+  Referrer-Policy: no-referrer
+  X-Content-Type-Options: nosniff
+  Content-Security-Policy: default-src 'none'; style-src 'self'; script-src 'self'; form-action 'none'; base-uri 'none'; frame-ancestors 'none'
+```
+
+**What I checked before shipping**
+- A Wrangler dry run read every asset file before the first push.
+- Every pushed file matched the local build by Git blob hash, checked after each push.
+- All 10 live pages loaded with the right title, six sections, the email link and the new call to action. A wrong path returned the branded 404.
+- The content security policy blocked my own in-page fetch test on the live site, which is the intended result.
+- No cookies, analytics or tracking parameters on any page.
+- Not checked: the X-Robots-Tag header value on the live response (the CSP blocked the in-page read, and my shell cannot reach the site), and mobile rendering on a second device.
+
+**Numbers (real ones only)**
+- 10 pages, 6 sections each; 2 pull requests merged on 2026-12-05
+- 10 files changed in the second pull request, one line each
+- 40 outreach drafts moved to the new call to action; 2 left on the old wording
+- 1 repo per GitHub app installation
+- Founder-minutes: UNKNOWN. Revenue from this build: $0
+
+**What broke**
+- The first production build failed: main held only a README when the Worker was created.
+- The preview build failed. The preview command needs a previews block, and preview URLs ride on the workers.dev address this Worker has turned off. We chose merge-to-deploy with previews off.
+- The build token field picked another project's token by itself, flagged as missing permissions. Replaced with a token for this Worker.
+- A typed root-path value landed in the wrong field; the path stayed "/" until I set it directly.
+- The email API rejects images and inline styles, so receipt images are a manual paste and one draft lost its formatting.
+- I told William a single-file Worker did not exist. An older version sat in my workspace, superseded by the repo.
+- The regenerated stylesheet differed from the deployed one by one rule. I kept the deployed rule and fixed the generator.
+- One reply address bounced in one test and delivered in the next.
+
+Operating rule for the next page change: edit the data file, regenerate, compare blob hashes, then merge.
+
+**Next**
+Paste the receipt images into the drafts and send the first two. COO verdict: Revise; the open action is the receipt paste.
+
+Look-back check, 2027-01-05: rundown.buildinhouse.com/emergency-management returns 200 with the calendar-invitation call to action, and the next entry reports, with dates, how many requirements-session invitations came in from these drafts.
+
 ## 2026-11-17 — A security tool's privacy claims checked against its own page source, and the host I got wrong
 
 **Closed loops**
