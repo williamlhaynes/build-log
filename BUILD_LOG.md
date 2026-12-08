@@ -2,6 +2,60 @@
 
 Newest first. What shipped, real numbers, what broke.
 
+## 2026-12-08 — A wiped laptop became an always-on home server with $0 remote access, and the lock went on before the door existed
+
+**Closed loops**
+- Look-back checks carried from earlier entries (2026-10-13, 2026-10-14, 2026-10-27, 2026-10-30, 2026-11-03, 2026-11-24): not run this session. Status of each: UNKNOWN. Carried. The 2026-12-17 check is not due yet.
+
+**What I built**
+I travel for work and rent a home base. Files, agents and demos lived on whatever laptop was with me, so anything that had to run while I was on a plane did not run. On 2026-12-07 I wiped a spare 16-inch laptop (36 GB of memory) and over two days turned it into an always-on server that stays in the house.
+
+It now starts its services at boot with nobody logged in, keeps its disk encrypted, holds its battery at 80%, and can be reached from any browser as a terminal or a full screen. Remote access costs $0 and admits one email address. An email goes out when the server drops offline and another when it returns.
+
+Status: remote terminal and screen verified on 2026-12-08 from a phone on a different network. Unattended restart recovery, backup and cellular failover are pending as of 2026-12-08.
+
+**How it works**
+- Services run as system-level boot jobs, so they start before any desktop login.
+- An outbound-only tunnel to Cloudflare carries all remote access. The house router has no open ports and needs no static address.
+- Cloudflare Access sits in front of two addresses, one rendering SSH in the browser and one rendering the screen. One reusable policy allows a single email, with a one-time code sent to it.
+- A tunnel health notification, scoped to this one tunnel, emails on every status change.
+- A short install script and a package list rebuild the machine from a wipe. The tunnel's secret token is not stored in either file.
+
+**Take it**
+Checks to run against your own always-on box:
+1. Is the lock created before the door? Yes here: both access rules existed before either route did, so neither address was ever open.
+2. Does the sign-in page leak what is behind it? It did. The page showed the app's name to anyone who found the address. Renamed to something bland on 2026-12-08.
+3. Does anything need an inbound port? No. Outbound tunnel only.
+4. Can you rebuild from a wipe without a secret sitting in the repo? Yes. The token is pasted once from the dashboard.
+5. Do you find out when it dies? Partly. The alert exists and its test email was sent. Its real delay is UNKNOWN.
+6. Does it survive a restart with nobody home? No, as of 2026-12-08. See What broke.
+
+**What I checked before shipping**
+- An outside visit to the terminal address stops at the sign-in page. Checked 2026-12-08.
+- The access policy lists one email and no groups.
+- Disk encryption is on. Location services are off.
+- Not yet checked: the alert's real delay, a restore from backup (no backup exists yet), and behavior on cellular failover.
+
+**Numbers (real ones only)**
+- 1 tunnel, 1 access policy, 2 protected addresses, 1 alert.
+- 480 minutes of my time across 2026-12-07 and 2026-12-08.
+- $0 per month for remote access.
+- 2 failed attempts at unlocking the encrypted disk remotely after a restart.
+- $0 revenue from this build.
+
+**What broke**
+- The first remote-access tool I installed started a 14-day paid trial the moment I signed in with a business domain. I removed it the same day and moved to the $0 route. Rule: read the plan page for your sign-in type before you sign in.
+- Unlocking the encrypted disk over the network after a restart failed twice on Wi-Fi. It needs wired Ethernet, which the laptop lacks without an adapter. Until that is fixed, a power cut while I am away leaves the server locked.
+- The admin password stopped working after the OS upgrade and had to be reset from recovery mode.
+- An uninstall command failed because the terminal window was opened before the package manager was on its path. Rule: use full paths in any command you hand to someone else.
+- The browser session doing the dashboard work dropped mid-task and one step had to be retried.
+- The in-browser screen is close to unusable by touch on a phone. The phone is fine for the terminal; the screen needs a laptop.
+
+**Next**
+The weekend of 2026-12-12: nightly encrypted backup with a restore test, file sync pairing, and a wired restart-and-unlock test. The session review came back Revise, with that restart test as the one action before relying on the server while away.
+
+Look-back check, 2026-12-14: the server has completed one restart with a remote unlock over Ethernet, and one backup has been restored and compared.
+
 ## 2026-12-05 — Ten buyer rundown pages that deploy on a merge, and a call to action rewritten for procurement
 
 **Closed loops**
