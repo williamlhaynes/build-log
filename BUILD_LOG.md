@@ -2,6 +2,64 @@
 
 Newest first. What shipped, real numbers, what broke.
 
+## 2026-12-14 — Home server failover to 5G: data roaming was the whole fix
+
+**What I built**
+
+My home server is a MacBook Pro (M4 Max) that handles remote access through Cloudflare and pulls phone uploads every 120 seconds. Its single point of failure was the home internet line. If that line drops, the server disappears, and so does everything I film and send to it.
+
+On 2026-12-14 I added a 5G router as a second path. The router has a physical nano-SIM slot and no eSIM support, so the SIM is a removable eUICC card that holds a prepaid data profile. The router sees an ordinary SIM.
+
+Status on 2026-12-14: cellular attach and traffic are live and verified. Automatic switchover when the main line fails is UNKNOWN until I run a main-line pull test.
+
+Who it serves: anyone running a small server from a rented place with one ISP and no second route in.
+
+**How it works**
+
+- The server sits on the home network. Remote access runs through Cloudflare. Phone uploads land in a Cloudflare R2 bucket and the server pulls them every 120 seconds (as built, not re-tested on 2026-12-14).
+- The 5G router is the cellular path. It reads the SIM, picks a carrier profile and APN on its own, and reports signal, band and a data counter in its app.
+- The prepaid data profile is loaded onto the eUICC card from a phone through a USB card reader, then the card moves into the router.
+- The router has a total data usage limit setting, which is where the cap goes.
+
+**Take it**
+
+Six yes/no checks to run against your own backup path:
+
+1. Does the backup use a different physical line and carrier from the primary? This build: yes, cellular against fixed broadband.
+2. Did you check the router's SIM slot type before buying an eSIM plan? This build: nano-SIM only, so an eSIM plan needed a removable eUICC card.
+3. Is data roaming switched on in the router? This build: it was off by default, and the router showed "No Service" with a SIM status of Ready until I switched it on.
+4. Is the plan sized to outage traffic only? This build: a 1 GB, 7-day test plan to prove attach before buying a real one.
+5. Is a usage cap set on the router below the plan size? This build: pending (see Next).
+6. Did you test from a client with its own cellular turned off? This build: yes, phone in airplane mode with Wi-Fi only.
+
+**What I checked before shipping**
+
+- Hard reset of the router before setup, to clear any unknown configuration.
+- Device password set during setup, with the default admin credentials replaced.
+- Cellular traffic confirmed by the router's own data counter, not by a speed test.
+
+Not yet checked: router firmware version, the main-line pull test, and whether the mobile network treats router traffic differently on a roaming profile (UNKNOWN).
+
+**Numbers (real ones only)**
+
+- Router status on 2026-12-14: Connected, 5G, band B1.
+- Data counter: 0.24 MB at 4:54 and 1.31 MB at 4:56 on the router's app, with the test phone on airplane mode and Wi-Fi only.
+- Test plan: 1 GB, 7 days.
+
+**What broke**
+
+- The router showed "No Service. No signal at the current location." The SIM was fine. Data roaming was off, and switching it on fixed it.
+- The setup wizard ended on "Unable to connect to the internet," which sent me toward the APN. Wrong guess. The attach problem was roaming.
+- I opened Data Settings (a usage counter) when I needed Internet Connection.
+- I had forgotten the router's Wi-Fi password and had to hard reset it.
+- I assumed an eSIM was a dead end for this router. The removable card fixed that.
+
+**Next**
+
+Buy a fixed-size plan, set the router's usage cap under the plan size, and pull the main line to time the switchover.
+
+Look-back check, 2026-12-21: this log holds a main-line pull test with the outage duration, the switchover time and the data used.
+
 ## 2026-12-08 — A wiped laptop became an always-on home server with $0 remote access, and the lock went on before the door existed
 
 **Closed loops**
