@@ -2,6 +2,86 @@
 
 Newest first. What shipped, real numbers, what broke.
 
+## 2026-12-25 — A free lock screen for a lost phone, and the music check that passed on a track nobody could hear
+
+**Closed loops**
+- Look-back check, 2026-12-17: "the served HTML of buildinhouse.com, buildinhouse.com/privacy and conditions.buildinhouse.com contains no analytics beacon script, and /privacy and /terms return 200." Run eight days late, on 2026-12-25. Met: the raw source of all three pages carries no analytics script, and /privacy and /terms both loaded.
+- Look-back check, 2026-12-21 (main-line pull test on the home server): this log holds no such test. Missed. Carried.
+- Look-back check, 2026-12-14 (server restart with remote unlock, one restored backup): not checked this session. Status: UNKNOWN. Carried, along with the earlier carried checks listed in the 2026-12-08 entry.
+
+**What I built**
+
+A phone goes missing. The person who picks it up is honest and wants to return it, and every way to reach the owner is locked inside it. Meanwhile somebody else texts the owner, pretends to be Apple, and asks for a sign-in.
+
+So I made a last-minute Christmas gift with two pictures. The first is a lock screen with a masked email on it, so a finder can write to you without learning your real address. The second is a Lost Phone Receipt that a friend keeps, with four steps for the day you need a reset: lock it, call the carrier, change the email password, ignore the "Apple found it" text.
+
+Who it serves: anybody with a phone, and the help desk that takes the call when an employee loses one.
+
+Status: live and verified on 2026-12-25 at https://gift.buildinhouse.com. A 41-second vertical video for it is finished.
+
+**How it works**
+
+- One static page. The browser draws both pictures on a canvas from a background image, a font and whatever you type.
+- There is no form, account, cookie or analytics script. The security policy leaves out connect-src and blocks form submission, so the page has no request to put your email in.
+- It is served by the Worker that already runs my other small pages, picked by hostname. A pull request merge is the deploy.
+
+**Take it**
+
+Seven yes/no checks. The first four are for your phone, the last three are for anything you publish.
+
+1. Can a finder reach you without unlocking the phone? This build: yes, by masked email.
+2. Can you switch that address off without touching your real one? This build: yes, with a masked address used only for this.
+3. Can you open the inbox it forwards to without the lost phone? The page tells you to test this first.
+4. Does somebody else hold your recovery steps? This build: yes, a friend keeps the receipt.
+5. If your page says "nothing is sent", does its security policy enforce that? This build: yes.
+6. Did you check audio as a listener hears it, on a phone speaker? This build: no, the first time.
+7. Does your story separate the honest person from the scammer? This build: no, the first time.
+
+The policy for a page that draws pictures and sends nothing:
+
+```
+Content-Security-Policy: default-src 'none'; style-src 'self'; script-src 'self'; img-src 'self' data:; font-src 'self'; form-action 'none'; base-uri 'none'; frame-ancestors 'none'
+```
+
+Run this on the voice and on the music separately. It measures roughly what a phone speaker can play. Compare the two mean_volume numbers:
+
+```
+ffmpeg -i music.wav -af "highpass=f=300,lowpass=f=6000,volumedetect" -f null -
+```
+
+**What I checked before shipping**
+
+- Typed an address into the page at phone width: zero network requests followed.
+- Tried to send a request from inside the page: blocked by the policy.
+- Both pictures, both backgrounds and the copy button worked, with no sideways scroll.
+- Every pushed file matched the local build by Git blob hash.
+- After the merge, the live page drew both pictures and its response carried the policy above.
+
+Not yet checked: saving a picture on an iPhone.
+
+**Numbers (real ones only)**
+
+- Background images: 622 KB down to 88 KB for the pair.
+- First version of the page: 898 KB in one file. This version: about 144 KB to load.
+- Video: 41.23 seconds, voice at 1.28x, music at its original tempo.
+- Music in the first mix: under 0.1 dB of change to the overall level for the first 16 seconds. In the second mix it sits 6 to 10 dB under the voice.
+- Revenue: $0. It is a gift.
+
+**What broke**
+
+- The first music mix passed a level check and a transcript check. I pressed play and heard no music. Both checks measured my voice.
+- The first script made the finder sound like the scammer. Those are two different people, and the video, the receipt and the page all had to change.
+- My own recording page captured the footage at 480x640. A higher resolution fix is written and was not deployed as of 2026-12-25.
+- The Git connector refused files with embedded images. I uploaded that one by hand: the first try returned an error 400, and the second try was the wrong file.
+
+Rule for the next build: test the thing the listener or reader will notice, in the place they will notice it.
+
+**Next**
+
+Save a picture from the live page on an iPhone, then share the link.
+
+Look-back check, 2027-01-08: gift.buildinhouse.com returns 200, and its Content-Security-Policy header still has default-src 'none' and no connect-src.
+
 ## 2026-12-14 — Home server failover to 5G: data roaming was the whole fix
 
 **What I built**
