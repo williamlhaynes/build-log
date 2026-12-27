@@ -2,6 +2,82 @@
 
 Newest first. What shipped, real numbers, what broke.
 
+## 2026-12-27 — T-Mobile went live, and the hard part was finding every page that still said 2027
+
+**Closed loops**
+- No new look-back check is due. The home server checks from 2026-12-14 and 2026-12-21, and the older checks listed in the 2026-12-08 entry, were not run this session. Status: UNKNOWN. Carried.
+
+**What I built**
+
+A help desk gets a call: new phone, please reset my MFA. Reset Check asks the mobile carrier whether the SIM on that number changed recently, before anybody resets anything. The answer only helps when the caller's carrier is one it can ask.
+
+On 2026-12-23 I saw that the T-Mobile signal was available. Until then my own pages told buyers T-Mobile would follow in 2027. So I had my agents find every public page that names a carrier and draft the fix. Each change came to me for a yes before it went live.
+
+The line I approved on 2026-12-25: "Live on AT&T, Verizon and T-Mobile. TELUS, Rogers and Bell follow in 2027."
+
+Who it serves: help desks whose people carry phones on any of the three.
+
+Status as of 2026-12-27:
+- Live and verified: https://reset.buildinhouse.com with its pilot, defense and health systems pages, 11 buyer rundown pages, the link-preview image and one video.
+- Pending: the buildinhouse.com front page and the partners page. Both still showed the old line when I checked on 2026-12-27.
+
+**How it works**
+
+- One approved sentence and one dated status table. Every page copies the sentence. Nobody rewrites it.
+- Agents search, draft and open pull requests. They cannot merge.
+- I read the change and merge it. The merge is the deploy.
+- Scope travels with the claim. On T-Mobile lines the pages claim the SIM change check only.
+
+**Take it**
+
+Six yes/no checks for the day a status changes on your product.
+
+1. Is there one approved sentence, with a date on it? This build: yes.
+2. Does the claim say what is not covered yet? This build: yes.
+3. Did you check the live pages as well as the repository? This build: yes, and that is how I found the last two.
+4. Did you check images, videos and social profiles? This build: yes. A preview image and a video both had it wrong.
+5. Does a person approve each change before it ships? This build: yes.
+6. Is every page deployed the same way? This build: no. The front page is still pasted in by hand, and it is one of the two left behind.
+
+Put your public addresses in live-urls.txt, one per line, and run this:
+
+```
+OLD="T-Mobile follow in 2027"
+while read -r u; do
+  curl -sL "$u" | grep -q "$OLD" && echo "CHECK $u"
+done < live-urls.txt
+```
+
+It reads what visitors get. Pages that build their text in the browser need a real browser.
+
+**What I checked before shipping**
+
+- Opened the live pages after the merge and read the carrier line on each.
+- Confirmed the page for European buyers is still held, because no European carrier is live on Reset Check as of 2026-12-27.
+- Compared the live video with the approved file. They matched.
+
+Not yet checked: a live lookup on a T-Mobile number in this session.
+
+**Numbers (real ones only)**
+
+- Files changed in the main pull request: 17 (16 pages and one image).
+- Pages in its first version: 6. Another 10 turned up on a second pass.
+- From the day I saw the signal to the main merge: 4 days.
+- Public pages still showing the old line on 2026-12-27: 2.
+
+**What broke**
+
+- A pull request merged on 2026-12-24 (UTC) added a new coverage table that said T-Mobile 2027. It was out of date the day it shipped.
+- Code search missed ten pages. Listing every file found them.
+- An automated claim checker failed all six agent drafts, including the approved sentence itself. The rule needs work.
+- The first re-cut of the video had my old voice under the new line. I heard it on playback. The automated checks had passed it.
+
+**Next**
+
+Merge the partners page, paste the front page, then move the front page to the same merge-to-deploy path as the rest. The rule from here: a status change is finished when the live pages say so.
+
+Look-back check, 2027-01-10: buildinhouse.com, partners.mobilesecurityguru.com and reset.buildinhouse.com all list T-Mobile as live, and none of them says T-Mobile follows in 2027.
+
 ## 2026-12-25 — A free lock screen for a lost phone, and the music check that passed on a track nobody could hear
 
 **Closed loops**
