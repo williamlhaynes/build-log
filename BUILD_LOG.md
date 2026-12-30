@@ -2,6 +2,90 @@
 
 Newest first. What shipped, real numbers, what broke.
 
+## 2026-12-30 — A masked email switch on domains I own, and why off has to be a rule you can read back
+
+**Closed loops**
+- No look-back check is due before 2027-01-08. The carried home server checks (2026-12-14, 2026-12-21, and the older ones listed in the 2026-12-08 entry) were not run this session. Status: UNKNOWN. Carried.
+
+**What I built**
+
+Every sign-up form wants an email address. Give the same one to a conference, a store and a software trial, and when one of them sells or leaks it, the junk lands in the inbox I work from, with no way to tell who passed it on.
+
+So each service now gets its own address on a domain I own. Mail to it forwards to my real inbox. When the relationship ends, I switch that one address off and the rest keep working.
+
+It is a small tool on Cloudflare Workers that writes Cloudflare Email Routing rules. No relay company sits in the path. The only parties handling a message are the mail routing I already use and my own inbox.
+
+Who it serves: me first, as the test user. It is the control I would want a traveler or an executive to have over the addresses they hand out.
+
+What it proves: on 2026-12-30 a second copy of the tool, hosted in one account, controlled mail for a parked domain held in a different account, using a key limited to that one domain.
+
+Status as of 2026-12-30: two copies live and verified, one per domain, both behind an owner-only sign-in. A version with separate sign-ins and a cap per member is merged and not deployed. Revenue from this build: $0.
+
+**How it works**
+- A sign-in gate sits in front of a single page. Only my identity gets through.
+- Issue: I type who the address is for and why. The tool creates a forward rule for a new address shaped like two words and four digits, so it can be said aloud.
+- Before it confirms, it reads the rule back from the mail provider. No rule found, no confirmation.
+- Switch off: the forward rule is removed and a drop rule is written for that address, then read back.
+- A small database holds the register (address, service, purpose, dates) and an event log.
+- The tool's key can read one domain and edit that domain's mail rules.
+- A rule in my inbox files anything sent to a masked address into one folder.
+
+**Take it**
+
+Yes/no checks for any alias setup, with what this build did:
+1. Can you turn off one service's address without touching any other? Yes: one address per service.
+2. Is "off" something you can read back, or only a missing rule? Read back: every switched-off address has a drop rule.
+3. Does your tool confirm only after the mail provider does? Yes.
+4. If the tool's key leaked, what could it touch? One domain's mail rules.
+5. Does anyone besides you and your mail provider handle the message? No.
+6. Are bank, government and account-recovery logins kept off masks? Yes. A switched-off mask there is a lockout.
+
+```js
+// Two words and four digits: easy to say, easy to type.
+function newLocal(ADJ, NOUN) {
+  const b = crypto.getRandomValues(new Uint32Array(3));
+  return `${ADJ[b[0] % ADJ.length]}.${NOUN[b[1] % NOUN.length]}${1000 + (b[2] % 9000)}`;
+}
+// Guessing is not the control. An address only works while its rule exists.
+```
+
+**What I checked before shipping**
+- 33 automated checks against a mocked provider API.
+- Live run on the second domain, 2026-12-30 (UTC): address issued 12:08. First test message logged Forwarded and found in my inbox at 12:10. Switched off 12:11. Second test message logged Dropped, and absent from inbox and junk.
+- Key scope read in the provider dashboard: one domain, two permissions.
+- Both secrets stored encrypted. I pasted the key myself.
+- Not checked as of 2026-12-30: an unauthenticated request against the second copy's gate; the inbox filing rule against a live message; the multi-member version against a live domain (64 mocked checks only); a domain under someone else's sign-in.
+
+**Numbers (real ones only)**
+- 2 live copies on 2 domains.
+- 5 pull requests merged on 2026-12-30.
+- 33 mocked checks on the single-user tool, 64 on the multi-member version.
+- 102,600,000 possible addresses per domain (95 x 120 x 9,000).
+- Live messages: second domain, 1 forwarded and 1 dropped. First domain, 1 forwarded and 2 not delivered while off.
+- About 4 minutes from issuing the address to a confirmed drop.
+- 200 routing rules per domain is the provider's documented limit as of 2026-12-30.
+- $0 revenue.
+
+**What broke**
+- The first version switched an address off by deleting its forward rule. Off was then an absence, and a read-back cannot show an absence. Changed the same day to write a drop rule.
+- A mocked failed delete in the multi-member version left a drop rule beside a live forward. Fixed there. The two live copies still have that edge: they refuse to confirm, and the stray rule would stay. Open as of 2026-12-30.
+- My agent assumed the first domain's mail ran on a different provider. A DNS lookup corrected it.
+- The build service deploys from the main branch the moment a Worker is connected. The first instruction had merge and connect in the wrong order.
+- Mail routing required moving the second domain's nameservers. Any DNS already there would need rebuilding. The domain was parked, so nothing was lost.
+- Creating the second account ended on a "taking longer than expected" screen. Waiting, with no retry, avoided a duplicate account.
+- The browser automation dropped twice, and a scheduled status check fired after the work was done.
+- An upload path refused the source file as looking like a credential. It was typed in full and matched by hash.
+- The routing overview said "No data" while the activity log listed both test messages.
+- Both accounts sit under my one sign-in. The run shows the tool working across accounts. A stranger's account is untested.
+
+Rules for the next build: off is written as a rule and read back. Config is merged before a build is connected. A key gets one domain.
+
+**Next**
+
+Use it for conference sign-ups in January 2027, one address per event.
+
+Look-back check, 2027-01-31: this log states, from the register, how many addresses were issued and how many were switched off since 2026-12-30, and whether the inbox rule filed the first live masked message into its folder.
+
 ## 2026-12-27 — T-Mobile went live, and the hard part was finding every page that still said 2027
 
 **Closed loops**
